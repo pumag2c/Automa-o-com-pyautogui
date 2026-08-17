@@ -1,0 +1,75 @@
+#importar o necessario para a automação
+import pyautogui
+import time
+
+#Entrar no navegador de preferencia e acessar o site
+
+pyautogui.PAUSE = 2 #Se for preciso aumentar o tempo por conta da velocidade do computador.
+pyautogui.press('win')
+pyautogui.write('chrome')
+pyautogui.press('enter')
+
+#digitar a site 
+
+link = 'https://dlp.hashtagtreinamentos.com/python/intensivao/login' 
+pyautogui.write(link)
+
+#Entrar no Site 
+#E fazer login
+
+pyautogui.press('enter')
+time.sleep(3) 
+pyautogui.click(x=729 , y=411) # Pode variar dependendo da resolução do computador
+pyautogui.write('usuariox')
+pyautogui.press('tab')
+pyautogui.write('senhax')
+pyautogui.press('enter')
+
+#importar a base dos produtos para cadastrar
+
+import pandas as pd
+
+tabela = pd.read_csv('produtos.csv')
+
+print(tabela)
+
+#cadastrar os produtos 
+
+for linha in tabela.index: #repetição de cadastramento
+    #clicar no campo de codigo
+     pyautogui.click(x=726 , y=281) # Pode variar dependendo da resolução do computador
+     
+    #pegar da tabela o valor do campo que a gante quer preencher
+     
+     codigo = tabela.loc[linha , 'codigo']
+    #preencher o campo
+     
+     pyautogui.write(str(codigo))
+    #passar para o proximo campo
+
+     pyautogui.press('tab')
+    #preencher campo
+     
+    #todos os topicos podera ser substituido dependendo da lista de produtos
+    #marca
+     pyautogui.write(str(tabela.loc [linha ,'marca'])) 
+     pyautogui.press('tab')
+    #tipo 
+     pyautogui.write(str(tabela.loc [linha , 'tipo'])) 
+     pyautogui.press('tab')
+    #categoria
+     pyautogui.write(str(tabela.loc [linha , 'categoria']))
+     pyautogui.press('tab')
+    #preco_unitario
+     pyautogui.write(str(tabela.loc [linha , 'preco_unitario']))
+     pyautogui.press('tab')
+    #custo
+     pyautogui.write(str(tabela.loc [linha , 'custo' ]))
+     pyautogui.press('tab')
+    #observação
+     obs = tabela.loc[linha , 'obs']
+     if not pd.isna(obs):
+            pyautogui.write(str(tabela.loc [linha , 'obs']))
+     pyautogui.press('tab')
+     pyautogui.press('enter')
+    #se precisar de scroll , usar o comando , *pyautogui.scroll(xxxx)*
