@@ -83,11 +83,11 @@ for linha in tabela.index: #repetição de cadastramento;
     except:
         erros += 1
             
-     
+     #Aqui onde vai mostrar os erros , sucessos e totais;
 total = len(tabela)
 
 print("\n========== RESULTADO ==========")
-print(f"Total de produtos: {total}")
-print(f"Produtos cadastrados: {sucessos}")
-print(f"Erros: {erros}")
+print(f"Total de produtos: {total}") #Total;
+print(f"Produtos cadastrados: {sucessos}") #Sucessos;
+print(f"Erros: {erros}") #Erros;
 print("================================")    #se precisar de scroll , usar o comando , *pyautogui.scroll(xxxx)*;
