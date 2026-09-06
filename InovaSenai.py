@@ -1,10 +1,17 @@
-#importar o necessario para a automação;
 # ==========================================
 #        IMPORTAR O NECESSÁRIO
 # ==========================================
 
+# PyAutoGUI permite controlar mouse e teclado
+# para realizar a automação no navegador.
 import pyautogui
+
+# Time permite criar pausas durante a execução,
+# dando tempo para o navegador carregar.
 import time
+
+# Pandas permite ler, organizar e validar
+# os dados presentes na planilha CSV.
 import pandas as pd
 
 
@@ -12,39 +19,58 @@ import pandas as pd
 #        ENTRAR NO NAVEGADOR
 # ==========================================
 
-pyautogui.PAUSE = 2  # Se for preciso aumentar o tempo por conta da velocidade do computador
+# Define uma pausa padrão de 2 segundos
+# entre as ações do PyAutoGUI.
+pyautogui.PAUSE = 2
 
+# Abre o menu Iniciar do Windows.
 pyautogui.press('win')
-pyautogui.write('chrome')  # Se for outro navegador, configure conforme necessário
+
+# Digita o nome do navegador.
+# Se utilizar outro navegador, altere este nome.
+pyautogui.write('chrome')
+
+# Pressiona Enter para abrir o navegador.
 pyautogui.press('enter')
 
 
 # ==========================================
-#              ACESSAR O SITE
+#             ACESSAR O SITE
 # ==========================================
 
+# Armazena o endereço do sistema onde
+# os produtos serão cadastrados.
 link = 'https://dlp.hashtagtreinamentos.com/python/intensivao/login'
 
+# Digita o endereço no navegador.
 pyautogui.write(link)
+
+# Acessa o endereço informado.
 pyautogui.press('enter')
 
+# Aguarda o site carregar antes de continuar.
 time.sleep(3)
 
 
 # ==========================================
-#                LOGIN
+#               LOGIN
 # ==========================================
 
-pyautogui.click(x=729, y=411)  # Pode variar dependendo da resolução do computador
+# Clica no campo de login.
+# As coordenadas podem mudar dependendo
+# da resolução e posição da janela.
+pyautogui.click(x=729, y=411)
 
-# Usuário
+# Digita o usuário.
 pyautogui.write('usuariox')
 
+# Passa para o próximo campo.
 pyautogui.press('tab')
 
-# Senha
+# Digita a senha.
 pyautogui.write('senhax')
 
+# Confirma o login.
 pyautogui.press('enter')
 
 
@@ -52,25 +78,31 @@ pyautogui.press('enter')
 #        IMPORTAR A BASE DOS PRODUTOS
 # ==========================================
 
-tabela = pd.read_csv('produtos.csv')  # Lê os dados da planilha CSV
+# Lê o arquivo produtos.csv utilizando Pandas
+# e armazena os dados na variável tabela.
+tabela = pd.read_csv('produtos.csv')
 
 
 # ==========================================
 #          VALIDAÇÃO DA PLANILHA
 # ==========================================
 
-colunas_obrigatorias = [  # Define quais colunas precisam existir
-    'codigo',             # Código do produto
-    'marca',              # Marca do produto
-    'tipo',               # Tipo do produto
-    'categoria',          # Categoria do produto
-    'preco_unitario',     # Preço de venda
-    'custo'               # Custo do produto
+# Define as colunas que obrigatoriamente
+# precisam existir na planilha.
+colunas_obrigatorias = [
+    'codigo',          # Código do produto
+    'marca',           # Marca do produto
+    'tipo',            # Tipo do produto
+    'categoria',       # Categoria do produto
+    'preco_unitario',  # Preço de venda
+    'custo'            # Custo do produto
 ]
 
-
-colunas_faltando = [  # Cria uma lista com as colunas que estiverem faltando
-    coluna for coluna in colunas_obrigatorias
+# Verifica quais colunas obrigatórias
+# não estão presentes na planilha.
+colunas_faltando = [
+    coluna
+    for coluna in colunas_obrigatorias
     if coluna not in tabela.columns
 ]
 
@@ -79,8 +111,13 @@ colunas_faltando = [  # Cria uma lista com as colunas que estiverem faltando
 #              CABEÇALHO
 # ==========================================
 
+# Cria uma separação visual no terminal.
 print("\n" + "=" * 50)
+
+# Exibe o nome do sistema.
 print("              CADASTRA.AI")
+
+# Cria outra separação visual.
 print("=" * 50)
 
 
@@ -88,27 +125,39 @@ print("=" * 50)
 #       VERIFICAR COLUNAS OBRIGATÓRIAS
 # ==========================================
 
+# Verifica se existe alguma coluna obrigatória
+# ausente na planilha.
 if colunas_faltando:
 
+    # Informa que existe um problema na estrutura.
     print("❌ ERRO NA PLANILHA")
+
+    # Mostra quais colunas estão faltando.
     print("\nColunas obrigatórias não encontradas:")
 
+    # Percorre todas as colunas ausentes.
     for coluna in colunas_faltando:
         print(f"   • {coluna}")
 
+    # Orienta o usuário a corrigir a planilha.
     print("\nCorrija a planilha e tente novamente.")
+
+    # Finaliza visualmente essa etapa.
     print("=" * 50)
 
 
 else:
 
+    # Informa que a estrutura da planilha está correta.
     print("✅ ESTRUTURA DA PLANILHA OK")
 
 
     # ==========================================
-    #       VERIFICAR CAMPOS VAZIOS
+    #        VERIFICAR CAMPOS VAZIOS
     # ==========================================
 
+    # Define quais colunas serão verificadas
+    # para identificar campos sem informação.
     colunas_para_validar = [
         'codigo',
         'marca',
@@ -118,108 +167,175 @@ else:
         'custo'
     ]
 
+    # Conta quantos valores vazios existem
+    # em cada uma das colunas selecionadas.
+    dados_vazios = tabela[
+        colunas_para_validar
+    ].isnull().sum()
 
-    dados_vazios = tabela[colunas_para_validar].isnull().sum()
-
-
+    # Verifica se existe pelo menos um
+    # campo obrigatório vazio.
     if dados_vazios.sum() > 0:
 
         print("❌ EXISTEM CAMPOS VAZIOS")
+
         print("\nCampos que precisam ser preenchidos:")
 
+        # Percorre cada coluna e sua quantidade
+        # de valores vazios.
         for coluna, quantidade in dados_vazios.items():
 
+            # Mostra somente as colunas que possuem
+            # pelo menos um campo vazio.
             if quantidade > 0:
-                print(f"   • {coluna}: {quantidade} vazio(s)")
+                print(
+                    f"   • {coluna}: {quantidade} vazio(s)"
+                )
 
+        # Orienta a correção da planilha.
         print("\nCorrija a planilha e tente novamente.")
+
         print("=" * 50)
 
 
     else:
 
+        # Informa que todos os campos obrigatórios
+        # estão preenchidos.
         print("✅ CAMPOS OBRIGATÓRIOS PREENCHIDOS")
+
+        # Mostra a quantidade total de registros
+        # encontrados na planilha.
         print(f"📊 Registros encontrados: {len(tabela)}")
+
+        # Informa que os dados podem continuar
+        # para as próximas validações.
         print("🚀 Dados prontos para processamento.")
+
         print("=" * 50)
 
 
-                # ==========================================
-        #       CONTADORES DA AUTOMAÇÃO
+        # ==========================================
+        #        CONTADORES DA AUTOMAÇÃO
         # ==========================================
 
+        # Lista que armazenará os códigos
+        # dos produtos cadastrados com sucesso.
         sucessos = []
+
+        # Lista que armazenará os códigos
+        # dos produtos que apresentarem erro.
         erros = []
 
+
         # ==========================================
-        #          VALIDAR PREÇO E CUSTO
+        #         VALIDAR PREÇO E CUSTO
         # ==========================================
 
+        # Tenta converter os valores de preço
+        # para números.
+        #
+        # errors='coerce' transforma valores
+        # inválidos em NaN.
         precos_invalidos = pd.to_numeric(
             tabela['preco_unitario'],
             errors='coerce'
         ).isna()
 
+        # Faz a mesma validação para os custos.
         custos_invalidos = pd.to_numeric(
             tabela['custo'],
             errors='coerce'
         ).isna()
 
-        if precos_invalidos.any() or custos_invalidos.any():
+
+        # Verifica se existe algum preço ou custo inválido.
+        if precos_invalidos.any():
 
             print("❌ VALORES NUMÉRICOS INVÁLIDOS")
 
-            if precos_invalidos.any():
-                print("\nPreços inválidos:")
+            # Mostra os preços que não puderam
+            # ser convertidos para número.
+            print("\nPreços inválidos:")
 
-                for linha in tabela.index[precos_invalidos]:
-                    print(
-                        f"   • Linha {linha + 2}: "
-                        f"{tabela.loc[linha, 'preco_unitario']}"
-                    )
+            for linha in tabela.index[precos_invalidos]:
 
-            if custos_invalidos.any():
-                print("\nCustos inválidos:")
+                print(
+                    f"   • Linha {linha + 2}: "
+                    f"{tabela.loc[linha, 'preco_unitario']}"
+                )
 
-                for linha in tabela.index[custos_invalidos]:
-                    print(
-                        f"   • Linha {linha + 2}: "
-                        f"{tabela.loc[linha, 'custo']}"
-                    )
+
+        # Verifica se existe algum custo inválido.
+        if custos_invalidos.any():
+
+            print("\nCustos inválidos:")
+
+            # Mostra os custos que não puderam
+            # ser convertidos para número.
+            for linha in tabela.index[custos_invalidos]:
+
+                print(
+                    f"   • Linha {linha + 2}: "
+                    f"{tabela.loc[linha, 'custo']}"
+                )
+
+
+        # Caso exista algum valor inválido,
+        # informa que a planilha precisa ser corrigida.
+        if precos_invalidos.any() or custos_invalidos.any():
 
             print("\nCorrija os valores e tente novamente.")
             print("=" * 50)
 
+
         else:
 
+            # Informa que os preços e custos
+            # estão corretos.
             print("✅ PREÇOS E CUSTOS VÁLIDOS")
 
+
             # ==========================================
-            #       VALIDAR CÓDIGOS DUPLICADOS
+            #        VALIDAR CÓDIGOS DUPLICADOS
             # ==========================================
 
+            # Procura produtos que possuam
+            # o mesmo código mais de uma vez.
             codigos_duplicados = tabela[
                 tabela['codigo'].duplicated(keep=False)
             ]
 
+
+            # Verifica se encontrou algum código repetido.
             if not codigos_duplicados.empty:
 
                 print("❌ CÓDIGOS DUPLICADOS ENCONTRADOS")
+
                 print("\nCódigos repetidos:")
 
-                codigos_repetidos = codigos_duplicados['codigo'].unique()
+                # Obtém somente os códigos que
+                # aparecem repetidamente.
+                codigos_repetidos = (
+                    codigos_duplicados['codigo'].unique()
+                )
 
+                # Percorre cada código duplicado.
                 for codigo in codigos_repetidos:
 
+                    # Conta quantas vezes aquele código
+                    # aparece na planilha.
                     quantidade = (
                         tabela['codigo'] == codigo
                     ).sum()
 
+                    # Mostra o código e sua quantidade.
                     print(
                         f"   • {codigo} → "
                         f"{quantidade} ocorrências"
                     )
 
+                # Orienta o usuário a corrigir os códigos.
                 print(
                     "\nCorrija os códigos duplicados "
                     "e tente novamente."
@@ -227,151 +343,288 @@ else:
 
                 print("=" * 50)
 
+
             else:
 
+                # Informa que nenhum código foi repetido.
                 print("✅ NENHUM CÓDIGO DUPLICADO")
+
+                # Mostra a quantidade de produtos encontrados.
                 print(f"📊 Registros encontrados: {len(tabela)}")
+
+                # Informa que a planilha está pronta.
                 print("🚀 Planilha pronta para processamento.")
+
                 print("=" * 50)
+
 
                 # ==========================================
                 #          CADASTRAR OS PRODUTOS
                 # ==========================================
 
-                for linha in tabela.index:
+                # Percorre cada linha da planilha.
+                # Cada linha representa um produto.
+                for linha in tabela.index[:5]:  # se dentro dos colchetes estiver 5 , entao serão cadastrados apenas os 5 primeiros produtos da planilha. *****************
 
+                    # Obtém o código do produto atual.
                     codigo = tabela.loc[linha, 'codigo']
 
                     try:
 
+                        # ----------------------------------
                         # Código
+                        # ----------------------------------
+
+                        # Clica no campo de código.
                         pyautogui.click(x=726, y=281)
+
+                        # Digita o código do produto.
                         pyautogui.write(str(codigo))
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
+
+                        # ----------------------------------
                         # Marca
+                        # ----------------------------------
+
+                        # Digita a marca do produto.
                         pyautogui.write(
                             str(tabela.loc[linha, 'marca'])
                         )
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
+
+                        # ----------------------------------
                         # Tipo
+                        # ----------------------------------
+
+                        # Digita o tipo do produto.
                         pyautogui.write(
                             str(tabela.loc[linha, 'tipo'])
                         )
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
+
+                        # ----------------------------------
                         # Categoria
+                        # ----------------------------------
+
+                        # Digita a categoria do produto.
                         pyautogui.write(
                             str(tabela.loc[linha, 'categoria'])
                         )
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
+
+                        # ----------------------------------
                         # Preço unitário
+                        # ----------------------------------
+
+                        # Digita o preço do produto.
                         pyautogui.write(
-                            str(tabela.loc[linha, 'preco_unitario'])
+                            str(
+                                tabela.loc[
+                                    linha,
+                                    'preco_unitario'
+                                ]
+                            )
                         )
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
+
+                        # ----------------------------------
                         # Custo
+                        # ----------------------------------
+
+                        # Digita o custo do produto.
                         pyautogui.write(
                             str(tabela.loc[linha, 'custo'])
                         )
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
+
+                        # ----------------------------------
                         # Observação
+                        # ----------------------------------
+
+                        # Obtém a observação do produto.
                         obs = tabela.loc[linha, 'obs']
 
+                        # Verifica se existe uma observação.
                         if not pd.isna(obs):
+
+                            # Se existir, digita a observação.
                             pyautogui.write(str(obs))
 
+                        # Vai para o próximo campo.
                         pyautogui.press('tab')
+
+                        # Confirma o cadastro do produto.
                         pyautogui.press('enter')
-                        time.sleep(2)  
-                        
-                        # Registrar sucesso
+
+                        # Aguarda o sistema processar
+                        # o cadastro antes do próximo produto.
+                        time.sleep(2)
+
+
+                        # ----------------------------------
+                        # REGISTRAR SUCESSO
+                        # ----------------------------------
+
+                        # Adiciona o código na lista
+                        # de produtos cadastrados.
                         sucessos.append(codigo)
+
 
                     except Exception as erro:
 
-                        # Registrar erro
+                        # Se alguma exceção acontecer,
+                        # adiciona o código à lista de erros.
                         erros.append(codigo)
-                        print(f"❌ Erro no produto {codigo}: {erro}")
+
+                        # Mostra no terminal qual produto
+                        # apresentou o erro.
+                        print(
+                            f"❌ Erro no produto "
+                            f"{codigo}: {erro}"
+                        )
+
 
                 # ==========================================
                 #             RELATÓRIO FINAL
                 # ==========================================
 
+                # Obtém a quantidade total de produtos
+                # existente na planilha.
                 total = len(tabela)
 
+                # Conta quantos produtos foram cadastrados
+                # com sucesso.
                 quantidade_sucessos = len(sucessos)
+
+                # Conta quantos produtos apresentaram erro.
                 quantidade_erros = len(erros)
 
+
+                # Verifica se existem produtos na planilha
+                # para evitar divisão por zero.
                 if total > 0:
 
+                    # Calcula a porcentagem de sucesso.
                     taxa_sucesso = (
                         quantidade_sucessos / total
                     ) * 100
 
+                    # Calcula a porcentagem de erros.
                     taxa_erro = (
                         quantidade_erros / total
                     ) * 100
 
                 else:
 
+                    # Caso a planilha esteja vazia,
+                    # as taxas ficam em zero.
                     taxa_sucesso = 0
                     taxa_erro = 0
 
+
+                # ==========================================
+                #              EXIBIR RELATÓRIO
+                # ==========================================
+
                 print("\n" + "=" * 50)
+
                 print("              RELATÓRIO FINAL")
+
                 print("=" * 50)
 
+                # Mostra a quantidade total de produtos.
                 print(
-                    f"📦 Total de produtos:        {total}"
+                    f"📦 Total de produtos:        "
+                    f"{total}"
                 )
 
+                # Mostra a quantidade de produtos cadastrados.
                 print(
                     f"✅ Cadastros realizados:     "
                     f"{quantidade_sucessos}"
                 )
 
+                # Mostra a quantidade de produtos com erro.
                 print(
                     f"❌ Cadastros com erro:       "
                     f"{quantidade_erros}"
                 )
 
+                # Mostra a porcentagem de sucesso.
                 print(
                     f"📈 Taxa de sucesso:          "
                     f"{taxa_sucesso:.1f}%"
                 )
 
+                # Mostra a porcentagem de erro.
                 print(
                     f"📉 Taxa de erro:             "
                     f"{taxa_erro:.1f}%"
                 )
 
+
                 # ==========================================
                 #          PRODUTOS CADASTRADOS
                 # ==========================================
 
+                # Verifica se existe pelo menos
+                # um cadastro realizado.
                 if sucessos:
 
                     print("\n✅ PRODUTOS CADASTRADOS:")
 
+                    # Mostra todos os códigos
+                    # cadastrados com sucesso.
                     for codigo in sucessos:
-                        print(f"   • {codigo}")
+
+                        print(
+                            f"   • {codigo}"
+                        )
+
 
                 # ==========================================
                 #            PRODUTOS COM ERRO
                 # ==========================================
 
+                # Verifica se existe pelo menos
+                # um produto com erro.
                 if erros:
 
                     print("\n❌ PRODUTOS COM ERRO:")
 
+                    # Mostra todos os códigos
+                    # que apresentaram erro.
                     for codigo in erros:
-                        print(f"   • {codigo}")
 
+                        print(
+                            f"   • {codigo}"
+                        )
+
+
+                # Finaliza o relatório.
                 print("=" * 50)
-                print("          ✅ EXECUÇÃO FINALIZADA")
+
+                # Informa que a execução terminou.
+                print(
+                    "          ✅ EXECUÇÃO FINALIZADA"
+                )
+
                 print("=" * 50)
