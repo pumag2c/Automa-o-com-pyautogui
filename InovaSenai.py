@@ -1,3 +1,4 @@
+```python
 # ==========================================
 #        IMPORTAR O NECESSÁRIO
 # ==========================================
@@ -16,12 +17,28 @@ import pandas as pd
 
 
 # ==========================================
-#        ENTRAR NO NAVEGADOR
+#        CONFIGURAÇÕES DA AUTOMAÇÃO
 # ==========================================
 
-# Define uma pausa padrão de 2 segundos
-# entre as ações do PyAutoGUI.
+# Define uma pausa padrão entre as ações
+# realizadas pelo PyAutoGUI.
 pyautogui.PAUSE = 2
+
+
+# Define quantos produtos serão processados
+# durante o teste.
+#
+# Para testar apenas 5 produtos:
+LIMITE_PRODUTOS = 5
+#
+# Quando quiser processar todos os produtos,
+# altere para:
+# LIMITE_PRODUTOS = None
+
+
+# ==========================================
+#        ENTRAR NO NAVEGADOR
+# ==========================================
 
 # Abre o menu Iniciar do Windows.
 pyautogui.press('win')
@@ -33,10 +50,19 @@ pyautogui.write('chrome')
 # Pressiona Enter para abrir o navegador.
 pyautogui.press('enter')
 
+# Aguarda o navegador abrir.
+time.sleep(3)
+
 
 # ==========================================
 #             ACESSAR O SITE
 # ==========================================
+
+# Clica na barra de endereço do navegador.
+#
+# IMPORTANTE:
+# Os parâmetros são SEMPRE x e y em minúsculo.
+pyautogui.click(x=279, y=62)
 
 # Armazena o endereço do sistema onde
 # os produtos serão cadastrados.
@@ -49,17 +75,18 @@ pyautogui.write(link)
 pyautogui.press('enter')
 
 # Aguarda o site carregar antes de continuar.
-time.sleep(3)
+time.sleep(4)
 
 
 # ==========================================
-#               LOGIN
+#                LOGIN
 # ==========================================
 
 # Clica no campo de login.
+#
 # As coordenadas podem mudar dependendo
 # da resolução e posição da janela.
-pyautogui.click(x=729, y=411)
+pyautogui.click(x=734, y=375)
 
 # Digita o usuário.
 pyautogui.write('usuariox')
@@ -71,7 +98,10 @@ pyautogui.press('tab')
 pyautogui.write('senhax')
 
 # Confirma o login.
-pyautogui.press('enter')
+pyautogui.doubleClick(958, 544, interval=0.2)
+
+# Aguarda o sistema concluir o login.
+time.sleep(4)
 
 
 # ==========================================
@@ -167,18 +197,39 @@ else:
         'custo'
     ]
 
-    # Conta quantos valores vazios existem
-    # em cada uma das colunas selecionadas.
-    dados_vazios = tabela[
-        colunas_para_validar
-    ].isnull().sum()
+    # Cria uma cópia das colunas obrigatórias
+    # para realizar as validações.
+    dados_validacao = tabela[colunas_para_validar].copy()
+
+    # Verifica valores nulos ou vazios.
+    dados_vazios = {}
+
+    # Percorre todas as colunas obrigatórias.
+    for coluna in colunas_para_validar:
+
+        # Converte os valores para texto temporariamente
+        # para identificar campos vazios ou apenas com espaços.
+        coluna_texto = dados_validacao[coluna].astype(str).str.strip()
+
+        # Conta valores nulos ou campos vazios.
+        quantidade_vazios = (
+            dados_validacao[coluna].isna().sum()
+            + (coluna_texto == '').sum()
+            + (coluna_texto == 'nan').sum()
+        )
+
+        # Guarda a quantidade encontrada.
+        dados_vazios[coluna] = quantidade_vazios
+
 
     # Verifica se existe pelo menos um
     # campo obrigatório vazio.
-    if dados_vazios.sum() > 0:
+    if sum(dados_vazios.values()) > 0:
 
+        # Informa que existem campos vazios.
         print("❌ EXISTEM CAMPOS VAZIOS")
 
+        # Mostra os campos que precisam ser preenchidos.
         print("\nCampos que precisam ser preenchidos:")
 
         # Percorre cada coluna e sua quantidade
@@ -216,7 +267,7 @@ else:
 
 
         # ==========================================
-        #        CONTADORES DA AUTOMAÇÃO
+        #          CONTADORES DA AUTOMAÇÃO
         # ==========================================
 
         # Lista que armazenará os códigos
@@ -229,7 +280,7 @@ else:
 
 
         # ==========================================
-        #         VALIDAR PREÇO E CUSTO
+        #          VALIDAR PREÇO E CUSTO
         # ==========================================
 
         # Tenta converter os valores de preço
@@ -249,15 +300,15 @@ else:
         ).isna()
 
 
-        # Verifica se existe algum preço ou custo inválido.
+        # Verifica se existe algum preço inválido.
         if precos_invalidos.any():
 
-            print("❌ VALORES NUMÉRICOS INVÁLIDOS")
+            print("❌ VALORES DE PREÇO INVÁLIDOS")
 
-            # Mostra os preços que não puderam
-            # ser convertidos para número.
             print("\nPreços inválidos:")
 
+            # Percorre as linhas que possuem
+            # preço inválido.
             for linha in tabela.index[precos_invalidos]:
 
                 print(
@@ -271,8 +322,8 @@ else:
 
             print("\nCustos inválidos:")
 
-            # Mostra os custos que não puderam
-            # ser convertidos para número.
+            # Percorre as linhas que possuem
+            # custo inválido.
             for linha in tabela.index[custos_invalidos]:
 
                 print(
@@ -286,6 +337,7 @@ else:
         if precos_invalidos.any() or custos_invalidos.any():
 
             print("\nCorrija os valores e tente novamente.")
+
             print("=" * 50)
 
 
@@ -362,9 +414,34 @@ else:
                 #          CADASTRAR OS PRODUTOS
                 # ==========================================
 
-                # Percorre cada linha da planilha.
-                # Cada linha representa um produto.
-                for linha in tabela.index[:5]:  # se dentro dos colchetes estiver 5 , entao serão cadastrados apenas os 5 primeiros produtos da planilha. *****************
+                # Verifica se foi definido um limite.
+                if LIMITE_PRODUTOS is None:
+
+                    # Caso o limite seja None,
+                    # processa todos os produtos.
+                    produtos_processar = tabela.index
+
+                else:
+
+                    # Caso exista um limite,
+                    # processa somente a quantidade definida.
+                    produtos_processar = tabela.index[
+                        :LIMITE_PRODUTOS
+                    ]
+
+
+                # Mostra no terminal quantos produtos
+                # serão realmente processados.
+                print(
+                    f"🛠️ Produtos selecionados para teste: "
+                    f"{len(produtos_processar)}"
+                )
+
+                print("=" * 50)
+
+
+                # Percorre cada produto selecionado.
+                for linha in produtos_processar:
 
                     # Obtém o código do produto atual.
                     codigo = tabela.loc[linha, 'codigo']
@@ -376,10 +453,18 @@ else:
                         # ----------------------------------
 
                         # Clica no campo de código.
-                        pyautogui.click(x=726, y=281)
+                        #
+                        # IMPORTANTE:
+                        # x e y são SEMPRE minúsculos.
+                        pyautogui.click(
+                            x=744,
+                            y=259
+                        )
 
                         # Digita o código do produto.
-                        pyautogui.write(str(codigo))
+                        pyautogui.write(
+                            str(codigo)
+                        )
 
                         # Passa para o próximo campo.
                         pyautogui.press('tab')
@@ -391,7 +476,12 @@ else:
 
                         # Digita a marca do produto.
                         pyautogui.write(
-                            str(tabela.loc[linha, 'marca'])
+                            str(
+                                tabela.loc[
+                                    linha,
+                                    'marca'
+                                ]
+                            )
                         )
 
                         # Passa para o próximo campo.
@@ -404,7 +494,12 @@ else:
 
                         # Digita o tipo do produto.
                         pyautogui.write(
-                            str(tabela.loc[linha, 'tipo'])
+                            str(
+                                tabela.loc[
+                                    linha,
+                                    'tipo'
+                                ]
+                            )
                         )
 
                         # Passa para o próximo campo.
@@ -417,7 +512,12 @@ else:
 
                         # Digita a categoria do produto.
                         pyautogui.write(
-                            str(tabela.loc[linha, 'categoria'])
+                            str(
+                                tabela.loc[
+                                    linha,
+                                    'categoria'
+                                ]
+                            )
                         )
 
                         # Passa para o próximo campo.
@@ -428,14 +528,15 @@ else:
                         # Preço unitário
                         # ----------------------------------
 
+                        # Obtém o preço do produto.
+                        preco = tabela.loc[
+                            linha,
+                            'preco_unitario'
+                        ]
+
                         # Digita o preço do produto.
                         pyautogui.write(
-                            str(
-                                tabela.loc[
-                                    linha,
-                                    'preco_unitario'
-                                ]
-                            )
+                            str(preco)
                         )
 
                         # Passa para o próximo campo.
@@ -446,9 +547,15 @@ else:
                         # Custo
                         # ----------------------------------
 
+                        # Obtém o custo do produto.
+                        custo = tabela.loc[
+                            linha,
+                            'custo'
+                        ]
+
                         # Digita o custo do produto.
                         pyautogui.write(
-                            str(tabela.loc[linha, 'custo'])
+                            str(custo)
                         )
 
                         # Passa para o próximo campo.
@@ -459,16 +566,26 @@ else:
                         # Observação
                         # ----------------------------------
 
-                        # Obtém a observação do produto.
-                        obs = tabela.loc[linha, 'obs']
+                        # Verifica se a coluna 'obs'
+                        # existe na planilha.
+                        if 'obs' in tabela.columns:
 
-                        # Verifica se existe uma observação.
-                        if not pd.isna(obs):
+                            # Obtém a observação do produto.
+                            obs = tabela.loc[
+                                linha,
+                                'obs'
+                            ]
 
-                            # Se existir, digita a observação.
-                            pyautogui.write(str(obs))
+                            # Verifica se existe uma observação.
+                            if not pd.isna(obs):
 
-                        # Vai para o próximo campo.
+                                # Digita a observação.
+                                pyautogui.write(
+                                    str(obs)
+                                )
+
+
+                        # Passa para o próximo campo.
                         pyautogui.press('tab')
 
                         # Confirma o cadastro do produto.
@@ -487,6 +604,12 @@ else:
                         # de produtos cadastrados.
                         sucessos.append(codigo)
 
+                        # Mostra no terminal que o produto
+                        # foi processado.
+                        print(
+                            f"✅ Produto processado: {codigo}"
+                        )
+
 
                     except Exception as erro:
 
@@ -503,7 +626,7 @@ else:
 
 
                 # ==========================================
-                #             RELATÓRIO FINAL
+                #              RELATÓRIO FINAL
                 # ==========================================
 
                 # Obtém a quantidade total de produtos
@@ -527,7 +650,7 @@ else:
                         quantidade_sucessos / total
                     ) * 100
 
-                    # Calcula a porcentagem de erros.
+                    # Calcula a porcentagem de erro.
                     taxa_erro = (
                         quantidade_erros / total
                     ) * 100
@@ -556,13 +679,22 @@ else:
                     f"{total}"
                 )
 
-                # Mostra a quantidade de produtos cadastrados.
+                # Mostra a quantidade de produtos
+                # realmente selecionados para teste.
+                print(
+                    f"🛠️ Produtos processados:      "
+                    f"{len(produtos_processar)}"
+                )
+
+                # Mostra a quantidade de produtos
+                # cadastrados com sucesso.
                 print(
                     f"✅ Cadastros realizados:     "
                     f"{quantidade_sucessos}"
                 )
 
-                # Mostra a quantidade de produtos com erro.
+                # Mostra a quantidade de produtos
+                # que apresentaram erro.
                 print(
                     f"❌ Cadastros com erro:       "
                     f"{quantidade_erros}"
@@ -601,7 +733,7 @@ else:
 
 
                 # ==========================================
-                #            PRODUTOS COM ERRO
+                #             PRODUTOS COM ERRO
                 # ==========================================
 
                 # Verifica se existe pelo menos
@@ -619,6 +751,10 @@ else:
                         )
 
 
+                # ==========================================
+                #              FINALIZAÇÃO
+                # ==========================================
+
                 # Finaliza o relatório.
                 print("=" * 50)
 
@@ -626,5 +762,9 @@ else:
                 print(
                     "          ✅ EXECUÇÃO FINALIZADA"
                 )
+
+                print("=" * 50)
+
+
 
                 print("=" * 50)
