@@ -1,0 +1,6 @@
+import pyautogui
+import pandas
+
+print("PyAutoGUI:", pyautogui.__version__)
+print("Pandas:", pandas.__version__)
+print("Tudo funcionando!")
